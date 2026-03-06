@@ -1,0 +1,123 @@
+digraph "语音降噪系统" {
+	graph [fontname=SimHei fontsize=12 rankdir=TB size="12,16"]
+	node [fillcolor="#f0f8ff" fontname=SimHei fontsize=10 shape=box style=filled]
+	edge [fontname=SimHei fontsize=8]
+	subgraph cluster_system {
+		fontcolor=blue fontname=SimHei fontsize=14 label="语音降噪系统"
+		subgraph cluster_input {
+			fontcolor=green fontname=SimHei fontsize=12 label="输入层"
+			original_audio [label="原始音频文件
+(WAV/MP3/FLAC)" fillcolor="#e6f3ff" shape=parallelogram]
+			params [label="参数设置
+- 采样率
+- 噪声类型
+- SNR值" fillcolor="#e6f3ff"]
+			algo_select [label="算法选择" fillcolor="#e6f3ff"]
+		}
+		subgraph cluster_preprocess {
+			fontcolor=green fontname=SimHei fontsize=12 label="预处理层"
+			audio_load [label="音频加载与重采样
+(16000Hz)" fillcolor="#e6fff3"]
+			preprocess [label="音频预处理
+- DC偏移移除
+- 归一化" fillcolor="#e6fff3"]
+			noise_add [label="噪声生成与添加" fillcolor="#e6fff3"]
+			audio_load -> preprocess
+			preprocess -> noise_add
+		}
+		subgraph cluster_process {
+			fontcolor=green fontname=SimHei fontsize=12 label="处理层"
+			subgraph cluster_wiener {
+				fontcolor=purple fontname=SimHei fontsize=10 label="维纳滤波"
+				wiener_stft [label="STFT变换" fillcolor="#ffe6f3"]
+				wiener_noise [label="噪声估计" fillcolor="#ffe6f3"]
+				wiener_snr [label="SNR估计与增益" fillcolor="#ffe6f3"]
+				wiener_istft [label="ISTFT逆变换" fillcolor="#ffe6f3"]
+				wiener_stft -> wiener_noise
+				wiener_noise -> wiener_snr
+				wiener_snr -> wiener_istft
+			}
+			subgraph cluster_spectral {
+				fontcolor=purple fontname=SimHei fontsize=10 label="谱减法"
+				spectral_stft [label="STFT变换" fillcolor="#ffe6f3"]
+				spectral_noise [label="噪声估计" fillcolor="#ffe6f3"]
+				spectral_sub [label="频谱减法与增益" fillcolor="#ffe6f3"]
+				spectral_istft [label="ISTFT逆变换" fillcolor="#ffe6f3"]
+				spectral_stft -> spectral_noise
+				spectral_noise -> spectral_sub
+				spectral_sub -> spectral_istft
+			}
+			subgraph cluster_wavelet {
+				fontcolor=purple fontname=SimHei fontsize=10 label="小波降噪"
+				wavelet_decomp [label="小波分解
+(sym8, 4层)" fillcolor="#ffe6f3"]
+				wavelet_threshold [label="阈值处理
+(硬/软阈值)" fillcolor="#ffe6f3"]
+				wavelet_recon [label="小波重构" fillcolor="#ffe6f3"]
+				wavelet_decomp -> wavelet_threshold
+				wavelet_threshold -> wavelet_recon
+			}
+			subgraph cluster_adaptive {
+				fontcolor=purple fontname=SimHei fontsize=10 label="自适应滤波"
+				adaptive_init [label="NLMS初始化
+(order=32, step=0.005)" fillcolor="#ffe6f3"]
+				adaptive_update [label="滤波器更新" fillcolor="#ffe6f3"]
+				adaptive_cancel [label="噪声抵消" fillcolor="#ffe6f3"]
+				adaptive_init -> adaptive_update
+				adaptive_update -> adaptive_cancel
+			}
+		}
+		subgraph cluster_evaluate {
+			fontcolor=green fontname=SimHei fontsize=12 label="评估层"
+			snr [label="SNR计算" fillcolor="#fff3e6"]
+			mse_lsd [label="MSE/LSD计算" fillcolor="#fff3e6"]
+			other_metrics [label="其他指标计算
+- RMSE
+- 相关性
+- SDR
+- PSNR
+- Segmental_SNR" fillcolor="#fff3e6"]
+		}
+		subgraph cluster_output {
+			fontcolor=green fontname=SimHei fontsize=12 label="输出层"
+			save_results [label="结果保存
+- 降噪后音频
+- 评估数据" fillcolor="#fff3e6" shape=parallelogram]
+			generate_report [label="报告生成" fillcolor="#fff3e6"]
+			visualize [label="可视化展示
+- 波形对比
+- 频谱对比
+- 性能指标" fillcolor="#fff3e6"]
+			generate_report -> visualize
+		}
+		original_audio -> audio_load
+		params -> noise_add
+		algo_select -> wiener_stft
+		algo_select -> spectral_stft
+		algo_select -> wavelet_decomp
+		algo_select -> adaptive_init
+		noise_add -> wiener_stft
+		noise_add -> spectral_stft
+		noise_add -> wavelet_decomp
+		noise_add -> adaptive_init
+		wiener_istft -> snr
+		wiener_istft -> mse_lsd
+		wiener_istft -> other_metrics
+		spectral_istft -> snr
+		spectral_istft -> mse_lsd
+		spectral_istft -> other_metrics
+		wavelet_recon -> snr
+		wavelet_recon -> mse_lsd
+		wavelet_recon -> other_metrics
+		adaptive_cancel -> snr
+		adaptive_cancel -> mse_lsd
+		adaptive_cancel -> other_metrics
+		snr -> generate_report
+		mse_lsd -> generate_report
+		other_metrics -> generate_report
+		wiener_istft -> save_results
+		spectral_istft -> save_results
+		wavelet_recon -> save_results
+		adaptive_cancel -> save_results
+	}
+}

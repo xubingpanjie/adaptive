@@ -1,0 +1,46 @@
+digraph "语音降噪系统" {
+	graph [fontname=SimHei rankdir=TB size="8,12"]
+	node [fillcolor="#f0f8ff" fontname=SimHei shape=box style=filled]
+	edge [fontname=SimHei]
+	input [label="输入层" fillcolor="#e6f3ff" shape=rect style=filled]
+	audio [label="原始音频" shape=parallelogram]
+	params [label="参数设置"]
+	select [label="算法选择"]
+	preprocess [label="预处理层" fillcolor="#e6fff3" shape=rect style=filled]
+	load [label="音频加载与重采样"]
+	clean [label="音频预处理"]
+	noise [label="噪声添加"]
+	process [label="处理层" fillcolor="#ffe6f3" shape=rect style=filled]
+	wiener [label="维纳滤波"]
+	spectral [label="谱减法"]
+	wavelet [label="小波降噪"]
+	adaptive [label="自适应滤波"]
+	evaluate [label="评估层" fillcolor="#fff3e6" shape=rect style=filled]
+	metrics [label="性能指标计算"]
+	output [label="输出层" fillcolor="#ffe6ff" shape=rect style=filled]
+	save [label="结果保存" shape=parallelogram]
+	visualize [label="可视化展示"]
+	input -> load
+	audio -> input
+	params -> input
+	select -> input
+	load -> clean
+	clean -> noise
+	preprocess -> noise
+	noise -> process
+	process -> wiener
+	process -> spectral
+	process -> wavelet
+	process -> adaptive
+	wiener -> evaluate
+	spectral -> evaluate
+	wavelet -> evaluate
+	adaptive -> evaluate
+	evaluate -> metrics
+	metrics -> output
+	wiener -> save
+	spectral -> save
+	wavelet -> save
+	adaptive -> save
+	output -> visualize
+}

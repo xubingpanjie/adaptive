@@ -1,0 +1,55 @@
+digraph "维纳滤波算法" {
+	graph [fontname=SimHei fontsize=12 rankdir=TB size="8,12"]
+	node [fillcolor="#f0f8ff" fontname=SimHei fontsize=10 shape=box style=filled]
+	edge [fontname=SimHei fontsize=8]
+	subgraph cluster_wiener_algorithm {
+		fontcolor=blue fontname=SimHei fontsize=14 label="维纳滤波算法"
+		input_signal [label="输入带噪音频" fillcolor="#e6f3ff" shape=parallelogram]
+		output_signal [label="输出降噪音频" fillcolor="#e6f3ff" shape=parallelogram]
+		subgraph cluster_stft {
+			fontcolor=purple fontname=SimHei fontsize=12 label="STFT变换"
+			stft [label="短时傅里叶变换
+参数:
+- frame_length=1024
+- hop_length=512
+- n_fft=2048" fillcolor="#ffe6f3"]
+		}
+		subgraph cluster_noise_est {
+			fontcolor=purple fontname=SimHei fontsize=12 label="噪声估计"
+			energy_calc [label="帧能量计算" fillcolor="#ffe6f3"]
+			quiet_frames [label="安静帧选择
+(基于能量排序)" fillcolor="#ffe6f3"]
+			min_stats [label="最小统计量
+噪声跟踪" fillcolor="#ffe6f3"]
+			noise_power [label="噪声功率谱估计" fillcolor="#ffe6f3"]
+			energy_calc -> quiet_frames
+			quiet_frames -> min_stats
+			min_stats -> noise_power
+		}
+		subgraph cluster_snr_gain {
+			fontcolor=purple fontname=SimHei fontsize=12 label="SNR估计与增益计算"
+			posterior_snr [label="后验SNR计算" fillcolor="#ffe6f3"]
+			prior_snr [label="先验SNR平滑
+(alpha=0.98)" fillcolor="#ffe6f3"]
+			freq_selective [label="频率选择性增益
+(纯音检测与保留)" fillcolor="#ffe6f3"]
+			wiener_gain [label="Wiener增益计算" fillcolor="#ffe6f3"]
+			posterior_snr -> prior_snr
+			prior_snr -> freq_selective
+			freq_selective -> wiener_gain
+		}
+		subgraph cluster_recon {
+			fontcolor=purple fontname=SimHei fontsize=12 label="信号重构"
+			apply_gain [label="应用Wiener增益" fillcolor="#ffe6f3"]
+			istft [label="ISTFT逆变换" fillcolor="#ffe6f3"]
+			apply_gain -> istft
+		}
+		input_signal -> stft
+		stft -> energy_calc
+		stft -> posterior_snr
+		noise_power -> posterior_snr
+		wiener_gain -> apply_gain
+		stft -> apply_gain
+		istft -> output_signal
+	}
+}
