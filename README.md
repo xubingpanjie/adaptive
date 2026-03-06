@@ -1,4 +1,4 @@
-# 基于维纳滤波的语音信号降噪仿真系统
+# 基于自适应的语音信号降噪仿真系统
 
 这是一个完整的语音信号降噪仿真系统，实现了四种主流降噪算法：维纳滤波、谱减法、小波滤噪和自适应滤波，并提供了全面的性能评估和可视化功能。
 
@@ -138,72 +138,4 @@ results/
 
 可以根据需要修改这些参数。
 
-## 示例
 
-### Python API 使用
-
-```python
-from main import SpeechDenoisingSystem
-
-# 创建系统实例
-system = SpeechDenoisingSystem()
-
-# 处理单个文件
-results = system.process_single_file(
-    'audio.wav',
-    noise_type='white',
-    snr_db=10
-)
-
-# 生成可视化
-system.visualize_results(results)
-
-# 处理数据集
-dataset_results = system.process_dataset(
-    './data/clean',
-    noise_type='pink',
-    snr_db=5,
-    subset=10
-)
-```
-
-## 技术细节
-
-### 维纳滤波
-- 基于短时傅里叶变换（STFT）
-- 噪声功率谱估计
-- 维纳增益计算
-- 支持自适应维纳滤波
-
-### 谱减法
-- 基础谱减法
-- 带谱下限的谱减法
-- 幅度谱减法
-- 功率谱减法
-- 自适应谱减法
-
-### 小波滤噪
-- 通用阈值
-- SURE阈值
-- 贝叶斯阈值
-- 软/硬阈值
-- 自适应小波滤噪
-- 多级小波滤噪
-
-### 自适应滤波
-- LMS算法
-- NLMS算法
-- RLS算法
-- Sign-LMS算法
-- Leaky-LMS算法
-
-## 注意事项
-
-1. 确保音频文件采样率为16kHz（可在config.py中修改）
-2. 处理大文件时可能需要较长时间
-3. 可视化功能需要matplotlib支持
-4. 建议使用Python 3.7或更高版本
-
-## 许可证
-
-本项目仅供学习和研究使用。
